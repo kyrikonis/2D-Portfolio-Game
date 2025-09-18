@@ -1,0 +1,32 @@
+# Godot files
+.godot/
+*.tmp
+*.import
+export_presets.cfg
+
+# Asset files
+Assets/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tga
+*.svg
+*.ico
+*.wav
+*.mp3
+*.ogg
+*.ttf
+*.otf
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Other
+node_modules/game.wasm
+*.pck
+*.wasm
+*.zip
+Game.js

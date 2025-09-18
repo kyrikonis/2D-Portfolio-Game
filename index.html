@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyriacos Konis - Interactive Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* Nintendo Boot Screen */
+        .nintendo-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1s ease-out;
+        }
+
+        .nintendo-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nintendo-logo {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeInScale 2s ease-out forwards;
+        }
+
+        .boot-text {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2s forwards;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.5s forwards;
+        }
+
+        .loading-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6a0dad, #9932cc);
+            width: 0;
+            animation: loadProgress 3s ease-out 3s forwards;
+        }
+
+        /* Enter Portal Screen */
+        .enter-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a001a 0%, #2d1b3d 50%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-out;
+        }
+
+        .enter-screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .portal-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .enter-button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            background: transparent;
+            border: 2px solid #9932cc;
+            color: #9932cc;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .enter-button:hover {
+            background: #9932cc;
+            color: #000;
+            box-shadow: 0 0 30px #9932cc;
+        }
+
+        /* Main Portfolio */
+        .main-portfolio {
+            opacity: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0d26 50%, #0a0a0a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: opacity 1s ease-out;
+        }
+
+        .main-portfolio.active {
+            opacity: 1;
+            pointer-events: all;
+            overflow-y: auto;
+        }
+
+
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 13, 38, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            z-index: 1000;
+            border-bottom: 2px solid #9932cc;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #9932cc;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            color: #ccc;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #9932cc;
+            text-shadow: 0 0 10px #9932cc;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #9932cc;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding-top: 80px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, #9932cc, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: slideInFromTop 1s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: #ccc;
+            margin-bottom: 30px;
+            animation: slideInFromBottom 1s ease-out 0.5s both;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #aaa;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 1s both;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #6a0dad, #9932cc);
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: bounceIn 1s ease-out 1.5s both;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(153, 50, 204, 0.5);
+        }
+
+        /* Game Section */
+        .game-section {
+            padding: 100px 20px;
+            text-align: center;
+            background: rgba(26, 13, 38, 0.3);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 50px;
+            color: #fff;
+        }
+
+        .game-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #111;
+            border: 3px solid #9932cc;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(153, 50, 204, 0.3);
+            position: relative;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #6a0dad, #9932cc, #6a0dad);
+            border-radius: 15px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        .game-frame {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .game-controls {
+            margin-top: 20px;
+            color: #ccc;
+            font-size: 1rem;
+        }
+
+        /* Floating Elements */
+        .floating-element {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #9932cc;
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: float 20s infinite linear;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            padding: 100px 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .contact-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            max-width: 600px;
+            margin: 40px auto 0;
+        }
+
+        .contact-card {
+            background: rgba(26, 13, 38, 0.8);
+            border: 1px solid #9932cc;
+            border-radius: 10px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            flex: 1;
+            max-width: 250px;
+        }
+
+        .contact-email {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(153, 50, 204, 0.3);
+            border-color: #fff;
+        }
+
+        .contact-icon {
+            font-size: 2rem;
+            color: #9932cc;
+            margin-bottom: 15px;
+        }
+
+        /* Animations */
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes loadProgress {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #9932cc; }
+            to { text-shadow: 0 0 30px #9932cc, 0 0 40px #6a0dad; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        @keyframes slideInFromTop {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-300px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .game-frame {
+                height: 400px;
+            }
+
+            .contact-grid {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .contact-card {
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Nintendo Boot Screen -->
+    <div class="nintendo-screen" id="nintendoScreen">
+        <div class="nintendo-logo">RETRO SYSTEMS</div>
+        <div class="boot-text">Licensed by no one</div>
+        <div class="loading-bar">
+            <div class="loading-fill"></div>
+        </div>
+    </div>
+
+    <!-- Enter Portal Screen -->
+    <div class="enter-screen" id="enterScreen">
+        <div class="portal-text">ENTER KYRI'S PORTFOLIO</div>
+        <button class="enter-button" id="enterButton">PRESS START</button>
+    </div>
+
+    <!-- Main Portfolio -->
+    <div class="main-portfolio" id="mainPortfolio">
+        <!-- Matrix Background -->
+        <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav-container">
+                <div class="logo">KYRI.EXE</div>
+                <div class="nav-links">
+                    <a href="#hero" class="nav-link">HOME</a>
+                    <a href="#game" class="nav-link">PORTFOLIO GAME</a>
+                    <a href="#contact" class="nav-link">CONTACT</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">KYRIACOS KONIS</h1>
+                <p class="hero-subtitle">Computer Science & AI Student | Data Science Enthusiast</p>
+                <p class="hero-description">
+                    What started as a simple weekend project evolved into an unexpectedly complicated journey through game development,
+                    however it's seemed to prosper into something i'm quite proud of. This interactive portfolio represents both technical expertise 
+                    and creative storytelling. It is not a finished product, but still showcases my skills, projects, and hopefully personality.
+                </p>
+                <a href="#game" class="cta-button">LAUNCH PORTFOLIO GAME</a>
+            </div>
+        </section>
+
+        <!-- Game Section -->
+        <section class="game-section" id="game">
+            <h2 class="section-title">INTERACTIVE PORTFOLIO</h2>
+            <div class="game-container">
+                <div class="game-frame">
+                    <iframe src="game.html" class="game-iframe" title="Interactive Portfolio Game"></iframe>
+                </div>
+                <div class="game-controls">
+                    Use ARROW KEYS to move | Press ENTER to interact with NPCs
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact-section" id="contact">
+            <h2 class="section-title">CONNECT</h2>
+            <div class="contact-grid">
+                <div class="contact-card" onclick="window.open('https://linkedin.com/in/kyrikonis/', '_blank')">
+                    <div class="contact-icon">💼</div>
+                    <h3>LINKEDIN</h3>
+                    <p>Connect professionally</p>
+                </div>
+                <div class="contact-card" onclick="window.open('https://github.com/kyrikonis', '_blank')">
+                    <div class="contact-icon">⚡</div>
+                    <h3>GITHUB</h3>
+                    <p>View my code</p>
+                </div>
+            </div>
+            <div class="contact-email">
+                kyriacoskonis@outlook.com
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Nintendo boot sequence
+        setTimeout(() => {
+            document.getElementById('nintendoScreen').classList.add('hidden');
+            document.getElementById('enterScreen').classList.add('active');
+        }, 6500);
+
+        // Enter button
+        document.getElementById('enterButton').addEventListener('click', () => {
+            document.getElementById('enterScreen').classList.remove('active');
+            document.getElementById('mainPortfolio').classList.add('active');
+            document.body.style.overflow = 'auto';
+            // Scroll to top of the page
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+
+
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('matrixCanvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        // Interactive hover effects
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.createElement('div');
+            cursor.style.position = 'fixed';
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            cursor.style.width = '2px';
+            cursor.style.height = '2px';
+            cursor.style.background = '#9932cc';
+            cursor.style.borderRadius = '50%';
+            cursor.style.pointerEvents = 'none';
+            cursor.style.opacity = '0.5';
+            cursor.style.zIndex = '9999';
+            document.body.appendChild(cursor);
+            
+            setTimeout(() => cursor.remove(), 100);
+        });
+    </script>
+</body>
+</html>
