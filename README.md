@@ -1,12 +1,14 @@
 # Interactive Portfolio Game
 
-A unique portfolio website combining modern web design with an interactive 2D game built in Godot Engine. Visitors can explore my professional experience by walking around and talking to NPCs in a top-down adventure game.
+A unique portfolio website combining web design with an interactive 2D game built in Godot Engine. You can explore my resume by walking around and talking to NPCs in an RPG style adventure game.
 
 ## 🎮 [View Live Portfolio](https://kyri-portfolio.netlify.app/)
 
 ## Project Overview
 
 What started as a simple weekend project evolved into an unexpectedly complicated journey through game development, however it's seemed to prosper into something i'm quite proud of. This interactive portfolio represents both technical expertise and creative storytelling. It is not a finished product, but still showcases my skills, projects, and hopefully personality.
+
+I started it by following youtube tutorials from Arkeve for my own fun. I then realised the tutorial was abandoned so decided to continue it myself. I went through forum's for days to figure out things like developing a dialogue system and placing NPCs around the map. It definitely isn't a finished product and I hope to develop it further, enjoy!
 ## Features
 
 ### Interactive Game Experience
