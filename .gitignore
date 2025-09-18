@@ -24,9 +24,3 @@ Assets/
 .DS_Store
 Thumbs.db
 
-# Other
-node_modules/game.wasm
-*.pck
-*.wasm
-*.zip
-Game.js
